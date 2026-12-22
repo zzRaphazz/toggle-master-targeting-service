@@ -1,5 +1,6 @@
 import importlib
 import os
+import runpy
 from unittest.mock import Mock, patch
 
 import pytest
@@ -51,3 +52,17 @@ def test_create_rule_rejects_missing_fields(service, monkeypatch):
     assert response.get_json() == {
         "error": "'flag_name' e 'rules' (JSON) são obrigatórios"
     }
+
+
+def test_development_server_binds_to_loopback(monkeypatch):
+    monkeypatch.setenv("PORT", "8003")
+    with patch.dict(
+        os.environ,
+        {
+            "DATABASE_URL": "postgresql://test:test@localhost/test",
+            "AUTH_SERVICE_URL": "http://auth.test",
+        },
+    ), patch("psycopg2.pool.SimpleConnectionPool"), patch("flask.Flask.run") as run:
+        runpy.run_module("app", run_name="__main__")
+
+    run.assert_called_once_with(host="127.0.0.1", port=8003, debug=False)

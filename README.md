@@ -39,6 +39,12 @@ DATABASE_URL="postgres://usuario:senha@localhost:5432/targeting_db"
     pip install -r requirements.txt
     ```
 
+    O Docker instala versões com hashes fixos de `requirements.lock`. Ao
+    alterar `requirements.txt`, regenere o lock com Python 3.10:
+    ```bash
+    pip-compile --generate-hashes --allow-unsafe --output-file requirements.lock requirements.txt
+    ```
+
 5.  **Inicie o Serviço:**
     ```bash
     gunicorn --bind 0.0.0.0:8003 app:app
